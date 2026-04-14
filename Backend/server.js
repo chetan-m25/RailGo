@@ -1,22 +1,17 @@
-import express from "express";
-import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./src/config/database.js";
+import app from "./src/app.js";
 
 dotenv.config();
+
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET not defined");
+}
+
 connectDB();
-
-const app = express();
-
-app.use(express.json());
-app.use(cors());
-
-app.get("/", (req, res) => {
-  res.send("RailGo API running");
-});
 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
