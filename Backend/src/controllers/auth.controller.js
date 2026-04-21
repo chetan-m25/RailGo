@@ -14,8 +14,9 @@ const getTokenCookieOptions = () => ({
 export const registerUser = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
+    const normalizedEmail = email?.toLowerCase().trim();
 
-    const userExists = await User.findOne({ email });
+    const userExists = await User.findOne({ email: normalizedEmail });
     if (userExists) {
       res.status(409);
       throw new Error("User already exists");
@@ -25,7 +26,7 @@ export const registerUser = async (req, res, next) => {
 
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
     });
 
@@ -53,8 +54,11 @@ export const registerUser = async (req, res, next) => {
 export const loginUser = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = email?.toLowerCase().trim();
 
-    const user = await User.findOne({ email }).select("+password");
+    const user = await User.findOne({ email: normalizedEmail }).select(
+      "+password",
+    );
     if (!user) {
       res.status(401);
       throw new Error("Invalid credentials");
@@ -80,6 +84,23 @@ export const loginUser = async (req, res, next) => {
           role: user.role,
         },
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// LOGOUT
+export const logoutUser = async (req, res, next) => {
+  try {
+    res.cookie("token", "", {
+      ...getTokenCookieOptions(),
+      maxAge: 0,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
     });
   } catch (error) {
     next(error);
