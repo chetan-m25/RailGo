@@ -1,2 +1,60 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Shake animation (form validation) ── */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15% {
+    transform: translateX(-5px);
+  }
+  30% {
+    transform: translateX(5px);
+  }
+  45% {
+    transform: translateX(-4px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  90% {
+    transform: translateX(2px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.45s ease-in-out;
+}
+
+/* ── Global baseline ── */
+html {
+  scroll-behavior: smooth;
+  /* Reserve scrollbar gutter without forcing a visible track on non-scrolling pages */
+  scrollbar-gutter: stable;
+}
+
+/* ── Accessibility: clean focus-visible ring ── */
+/* Applied to all focusable elements EXCEPT inputs/buttons,
+   which use their own border-based focus styles */
+:focus-visible {
+  outline: 2px solid #16a34a; /* green-600 */
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Remove the default outline on mouse click (non-keyboard) */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Inputs and buttons manage their own focus via border classes — suppress ring */
+input:focus-visible,
+button:focus-visible {
+  outline: none;
+}
+
